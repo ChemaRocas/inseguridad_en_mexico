@@ -66,8 +66,11 @@ where its results go.
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
-cp .env.example .env      # then fill in the keys
+cp .env.example .env      # then set GOOGLE_DRIVE_ROOT (.env.example explains how)
 ```
+
+Needs Google Drive for desktop installed and signed in to the personal account, with the
+project's folder synced: the survey data lives there, not in the repo.
 
 Always run Python through `.venv/bin/python`, never the system `python3`: the project's
 libraries are installed in `.venv` only, and that's what keeps projects from breaking
@@ -112,11 +115,18 @@ from inseguridad_en_mexico import paths
 
 source = paths.DATA_DIR / "rubric.xlsx"
 results = paths.output_dir("results") / "today.csv"
-api_key = paths.require_env("EXAMPLE_API_KEY")   # exits with a clear message if unset
+envipe = paths.envipe_dir()                      # the ENVIPE folder in Google Drive
 ```
 
 A new location goes in `paths.py`, under `DATA_DIR` or `OUTPUT_DIR`. Machine-specific
 locations (a synced Drive folder, another disk) go in `.env`, not in code.
+
+**Google Drive** (decided 2026-11-30). The survey data lives in Google Drive so every
+computer can reach it. Its path is split in two: `GOOGLE_DRIVE_ROOT` in `.env` (this
+computer's Drive folder, up to "My Drive"; it holds a personal email, so it never goes in
+the repo) and `DRIVE_PROJECT_FOLDER` in `paths.py` (the rest, the same everywhere). Reach a
+Drive folder through `paths.drive_dir(...)` or `paths.envipe_dir()`: they stop with a clear
+message, and create nothing, if the folder isn't there.
 
 ## Layout
 
@@ -134,7 +144,7 @@ AGENTS.md            this file (CLAUDE.md just points here)
 AGENT_PERMISSIONS.md commands agents may never run / may run without asking
 CODING_STYLE.md      how code is written here, with examples
 pyproject.toml       dependencies, Python version, test settings
-.env.example         names of the keys the project needs
+.env.example         names of the per-computer settings (GOOGLE_DRIVE_ROOT), with how to fill them
 ```
 
 TODO: list each module with a one-line description as it's added.
