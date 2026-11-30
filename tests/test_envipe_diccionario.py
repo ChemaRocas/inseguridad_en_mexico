@@ -434,6 +434,24 @@ def test_the_year_comes_from_the_file_name_and_must_be_in_the_text():
         ed.year_of(Path("descriptor.pdf"), ["… Seguridad Pública 2026. ENVIPE"])
 
 
+def test_the_pdf_is_the_only_descriptor_in_the_editions_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(ed.paths, "envipe_year_dir", lambda year: tmp_path)
+    (tmp_path / "fd_envipe2026.pdf").write_bytes(b"")
+    (tmp_path / "otro_documento.pdf").write_bytes(b"")
+    assert ed.find_pdf(2026) == tmp_path / "fd_envipe2026.pdf"
+
+    (tmp_path / "fd_envipe2026_copia.pdf").write_bytes(b"")
+    with pytest.raises(SystemExit):
+        ed.find_pdf(2026)
+
+
+def test_a_pdf_from_another_edition_than_asked_for_is_refused():
+    ed.check_requested_year("2026", 2026)
+    ed.check_requested_year("2026", None)   # --pdf without --anio: nothing to compare
+    with pytest.raises(SystemExit):
+        ed.check_requested_year("2026", 2027)
+
+
 def test_the_data_folder_is_found_by_year_only_when_there_is_one(tmp_path):
     """The fixture's folder name doesn't follow INEGI's usual pattern on purpose: the
     folder is found by what it holds, not by rebuilding its name."""

@@ -88,11 +88,12 @@ inseguro(a) en… su casa"). `inciso` is kept apart too, to tell a grid's items 
 
 Run
 ---
-    .venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --dry-run
-    .venv/bin/python -m inseguridad_en_mexico.envipe_diccionario
+    .venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --anio 2026 --dry-run
+    .venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --anio 2026
     .venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --pdf <file> --datos <folder> --overwrite
-By default it uses the only fd_envipe*.pdf in the ENVIPE Drive folder (paths.envipe_dir())
-and the only folder next to it whose name has the year and holds CSV files.
+--anio uses the only fd_envipe*.pdf in that edition's Drive folder
+(paths.envipe_year_dir(), "10. ENVIPE/2026") and the only folder next to it whose name has
+the year and holds CSV files. --pdf and --datos point at files elsewhere instead.
 """
 
 import argparse
@@ -697,14 +698,22 @@ def year_of(pdf_path, texts):
              "Check it's the right file. Nothing was written.")
 
 
-def find_pdf():
-    """The only fd_envipe*.pdf in the ENVIPE Drive folder."""
-    folder = paths.envipe_dir()
+def find_pdf(year):
+    """The only fd_envipe*.pdf in that edition's Drive folder."""
+    folder = paths.envipe_year_dir(year)
     found = sorted(folder.glob(PDF_PATTERN))
     if len(found) == 1:
         return found[0]
     sys.exit(f"Found {len(found)} files like {PDF_PATTERN} in {folder}: "
              f"{[p.name for p in found]}. Say which with --pdf. Nothing was written.")
+
+
+def check_requested_year(year, requested):
+    """Stop if the PDF is from another edition than the one asked for with --anio."""
+    asked_for_a_year = requested is not None
+    same_year = str(requested) == year
+    if asked_for_a_year and not same_year:
+        sys.exit(f"Asked for the {requested} edition, but the PDF is from {year}. Nothing was written.")
 
 
 def find_data_folder(next_to, year):
@@ -753,7 +762,8 @@ def write_csv(path, fieldnames, rows):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Turn the ENVIPE Descriptor de archivos PDF into CSV files.")
-    parser.add_argument("--pdf", type=Path, help="the PDF (default: the only fd_envipe*.pdf in the ENVIPE Drive folder)")
+    parser.add_argument("--anio", type=int, help="the edition (2026): uses the PDF and data in its Drive folder")
+    parser.add_argument("--pdf", type=Path, help="the PDF, when it isn't in the edition's Drive folder")
     parser.add_argument("--datos", type=Path, help="the folder with the data CSVs, to check the variables against")
     parser.add_argument("--dry-run", action="store_true", help="read and check everything, write nothing")
     parser.add_argument("--overwrite", action="store_true", help="replace the CSVs if they already exist")
@@ -772,12 +782,18 @@ def print_summary(variables, stated, columns):
 def main():
     """Read the PDF, parse and check the dictionary, then write the two CSVs."""
     args = parse_args()
-    pdf_path = args.pdf.expanduser() if args.pdf else find_pdf()
+    if args.pdf:
+        pdf_path = args.pdf.expanduser()
+    elif args.anio:
+        pdf_path = find_pdf(args.anio)
+    else:
+        sys.exit("Say which edition with --anio (e.g. --anio 2026), or which PDF with --pdf. Nothing was written.")
     print(f"Reading {pdf_path.name} ...")
 
     # 1. Read every page; the year is checked before anything else is done with it.
     pages = read_pdf(pdf_path)
     year = year_of(pdf_path, [p.text for p in pages])
+    check_requested_year(year, args.anio)
     first, end = dictionary_pages(pages)
     print(f"  {len(pages)} pages; the dictionary is on pages {pages[first].number}-{pages[end - 1].number}")
 

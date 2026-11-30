@@ -6,7 +6,7 @@ Import this module instead of building paths by hand:
     from inseguridad_en_mexico import paths
 
     source = paths.DATA_DIR / "rubric.xlsx"
-    envipe = paths.envipe_dir()          # the ENVIPE folder in Google Drive
+    envipe = paths.envipe_year_dir(2026) # one ENVIPE edition's folder in Google Drive
 
 Why one module: if each script finds the project root on its own (counting ".." levels,
 or a hardcoded "/Users/..." path), the folder layout can never change and the code breaks
@@ -104,5 +104,15 @@ def drive_dir(*parts):
 
 
 def envipe_dir():
-    """The ENVIPE folder in Google Drive, where each year's survey data is saved."""
+    """The ENVIPE folder in Google Drive, which holds one folder per edition."""
     return drive_dir(ENVIPE_FOLDER)
+
+
+def envipe_year_dir(year):
+    """One ENVIPE edition's folder ("10. ENVIPE/2026"); exits with a clear message if it doesn't exist.
+
+    One folder per edition (decided 2026-11-30): each holds that year's Descriptor de
+    archivos PDF, its data folder and its dictionary CSVs, so editions never mix. The
+    year is the edition's (ENVIPE 2026), not the year its crimes happened (2025).
+    """
+    return drive_dir(ENVIPE_FOLDER, str(year))

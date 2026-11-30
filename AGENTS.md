@@ -19,6 +19,7 @@ commands) and [inseguridad_en_mexico/paths.py](inseguridad_en_mexico/paths.py) (
 
 | Task | Read first |
 |---|---|
+| Update the ENVIPE with a new edition, or regenerate an edition's data dictionary | [skills/update-envipe/SKILL.md](skills/update-envipe/SKILL.md), then [inseguridad_en_mexico/envipe_diccionario.py](inseguridad_en_mexico/envipe_diccionario.py) |
 | TODO: one row per kind of task (a pipeline, a data question, a report) | TODO: the files to read, as links with their full path |
 | Anything that costs money, writes to shared systems or sends messages to people | *Cost and production risk* below |
 
@@ -82,6 +83,7 @@ each other.
 .venv/bin/python -m pytest                                          # the whole test suite
 .venv/bin/python -m pytest --cov=inseguridad_en_mexico --cov-report=term-missing   # with coverage
 .venv/bin/python -m inseguridad_en_mexico.<module>                             # run one module
+.venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --anio 2026 --dry-run   # ENVIPE data dictionary: PDF -> 2 CSVs, checked; drop --dry-run to write them
 ```
 
 TODO: add each entry point here as it's created, one line each, with what it does.
@@ -125,18 +127,21 @@ locations (a synced Drive folder, another disk) go in `.env`, not in code.
 computer can reach it. Its path is split in two: `GOOGLE_DRIVE_ROOT` in `.env` (this
 computer's Drive folder, up to "My Drive"; it holds a personal email, so it never goes in
 the repo) and `DRIVE_PROJECT_FOLDER` in `paths.py` (the rest, the same everywhere). Reach a
-Drive folder through `paths.drive_dir(...)` or `paths.envipe_dir()`: they stop with a clear
-message, and create nothing, if the folder isn't there.
+Drive folder through `paths.drive_dir(...)`, `paths.envipe_dir()` or
+`paths.envipe_year_dir(<year>)`: they stop with a clear message, and create nothing, if the
+folder isn't there. The ENVIPE has one folder per edition (`10. ENVIPE/2026/`, decided
+2026-11-30) holding that edition's PDF, data and dictionary.
 
 ## Layout
 
 ```
 inseguridad_en_mexico/          the code: one module per step, each runnable on its own
   paths.py           every location, resolved once
+  envipe_diccionario.py  ENVIPE data dictionary: reads the Descriptor de archivos PDF, writes 2 checked CSVs
 data/                committed inputs
 docs/                runbooks: how to run and maintain each process
 tests/               pytest suite
-skills/              project-specific skills for agents (optional)
+skills/              project-specific skills for agents (update-envipe: the yearly ENVIPE update)
 output/              run results (git-ignored)
 scratch/             sandbox (git-ignored)
 .claude/             Claude Code settings: git restrictions + helper agents
@@ -232,7 +237,10 @@ A change isn't finished when the code works. Before reporting it, in this order:
    so nobody (me, another agent, future you) acts on outdated instructions:
    - the runbook in `docs/` for each process you changed (a new process gets a new
      runbook, copied from `docs/RUNBOOK_TEMPLATE.md`): what changed for the person running
-     it, and why, with a dated line in its History;
+     it, and why, with a dated line in its History. A process with a project skill has no
+     separate runbook: the skill is its runbook (decided 2026-11-30, so the two never
+     drift apart), e.g. the ENVIPE update in
+     [skills/update-envipe/SKILL.md](skills/update-envipe/SKILL.md);
    - `README.md` and the Commands section above, if a command, option or setup step
      changed;
    - the Layout and Conventions sections above, if the structure or a rule changed;

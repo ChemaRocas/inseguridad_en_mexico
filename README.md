@@ -17,7 +17,17 @@ put this computer's "My Drive" path in `.env`. Everything after "My Drive" is al
 
 ## Running it
 
-TODO: the command(s) to run, and what they produce.
+```bash
+.venv/bin/python -m inseguridad_en_mexico.envipe_diccionario --anio 2026 --dry-run
+```
+
+Turns an ENVIPE edition's Descriptor de archivos (PDF, in its Drive folder
+`10. ENVIPE/<year>/`) into two CSVs next to it, one row per variable and one per code,
+after checking them against the PDF and the data. `--dry-run` checks without writing; drop
+it to write. The whole yearly update is in
+[skills/update-envipe/SKILL.md](skills/update-envipe/SKILL.md).
+
+TODO: the other command(s) to run, and what they produce.
 
 ## Where things are
 

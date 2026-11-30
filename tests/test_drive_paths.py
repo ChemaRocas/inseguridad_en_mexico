@@ -54,6 +54,21 @@ def test_a_missing_project_folder_is_refused_not_created(fake_drive):
     assert not (fake_drive / paths.DRIVE_PROJECT_FOLDER).exists()
 
 
+def test_an_editions_folder_is_inside_the_envipe_folder(fake_drive):
+    expected = fake_drive / paths.DRIVE_PROJECT_FOLDER / paths.ENVIPE_FOLDER / "2026"
+    expected.mkdir(parents=True)
+    assert paths.envipe_year_dir(2026) == expected
+
+
+def test_a_missing_editions_folder_is_refused_not_created(fake_drive):
+    """A typo in the year must not leave an empty edition folder behind in Drive."""
+    envipe = fake_drive / paths.DRIVE_PROJECT_FOLDER / paths.ENVIPE_FOLDER
+    envipe.mkdir(parents=True)
+    with pytest.raises(SystemExit):
+        paths.envipe_year_dir(2027)
+    assert not (envipe / "2027").exists()
+
+
 def test_the_shared_part_holds_nothing_specific_to_one_computer():
     """paths.py is committed to a public repo: the per-computer part (user name, email)
     belongs in .env only."""
